@@ -10,6 +10,7 @@ Cargo.lock
 
 ### Java / Maven / Gradle ###
 bin/
+!/skills/rust-uniffi-building/examples/golden-uniffi/src/bin/
 codes/
 .gradle
 /build/
