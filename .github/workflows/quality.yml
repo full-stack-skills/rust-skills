@@ -17,7 +17,10 @@ jobs:
         with:
           toolchain: 1.97.1
           components: rustfmt, clippy
-      - name: Fetch locked third-party golden dependencies
-        run: cargo fetch --locked --manifest-path skills/rust-lombok-macros/examples/golden-lombok/Cargo.toml
+      - name: Test validation and migration scripts
+        run: |
+          python3 -m unittest discover -s scripts/tests -v
+          python3 -m unittest discover -s skills/rust-java-migration/scripts/tests -v
+          python3 -m unittest discover -s skills/rust-java-migration-testing/scripts/tests -v
       - name: Validate skills and golden examples
-        run: python3 scripts/validate_skills.py --check-examples
+        run: python3 scripts/validate_skills.py --check-examples --fetch-dependencies

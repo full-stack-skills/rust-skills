@@ -57,6 +57,8 @@ cargo fmt -- --config max_width=80  # Apply specific configuration
 
 Options such as `imports_granularity`, `group_imports`, and `reorder_impl_items` may still require nightly rustfmt; do not include them in default configurations that must pass stable CI.
 
+Read [Contextual Lint Policy](references/contextual-lint-policy.md) for opt-in tested configurations and framework/MSRV boundaries.
+
 ## II. Clippy
 
 ```bash

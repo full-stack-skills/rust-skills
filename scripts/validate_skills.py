@@ -84,7 +84,7 @@ def check_repository(require_examples: bool) -> tuple[list[str], list[Path]]:
             continue
 
         metadata, lines = parse_frontmatter(skill_md)
-        extra_keys = sorted(set(metadata) - {"name", "description"})
+        extra_keys = sorted(set(metadata) - {"name", "description", "license"})
         if extra_keys:
             errors.append(f"skills/{skill_name}: unexpected frontmatter keys: {extra_keys}")
         if metadata.get("name") != skill_name:
@@ -114,6 +114,9 @@ def check_repository(require_examples: bool) -> tuple[list[str], list[Path]]:
         manifests = sorted((skill_dir / "examples").glob("golden-*/Cargo.toml"))
         if require_examples and not manifests:
             errors.append(f"skills/{skill_name}: no examples/golden-*/Cargo.toml found")
+        for example_manifest in manifests:
+            if not example_manifest.with_name("Cargo.lock").is_file():
+                errors.append(f"{example_manifest.relative_to(ROOT)}: Cargo.lock is missing")
         golden_manifests.extend(manifests)
 
     for markdown in sorted(ROOT.rglob("*.md")):
@@ -171,7 +174,7 @@ def run_command(command: list[str], cwd: Path, environment: dict[str, str]) -> s
     return f"{' '.join(command)} failed in {cwd}:\n{completed.stdout.rstrip()}"
 
 
-def check_examples(manifests: list[Path]) -> list[str]:
+def check_examples(manifests: list[Path], fetch_dependencies: bool = False) -> list[str]:
     errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix="rust-skills-validation-") as temporary:
         temporary_root = Path(temporary)
@@ -181,6 +184,15 @@ def check_examples(manifests: list[Path]) -> list[str]:
             shutil.copytree(source_crate, crate)
             environment = os.environ.copy()
             environment["CARGO_TARGET_DIR"] = str(temporary_root / "target")
+
+            if fetch_dependencies:
+                error = run_command(
+                    ["cargo", "fetch", "--locked", "--manifest-path", str(crate / "Cargo.toml")],
+                    crate, environment,
+                )
+                if error:
+                    errors.append(error)
+                    continue
 
             commands = [
                 [
@@ -199,6 +211,7 @@ def check_examples(manifests: list[Path]) -> list[str]:
                     str(crate / "Cargo.toml"),
                     "--all-targets",
                     "--all-features",
+                    "--locked",
                     "--offline",
                 ],
                 [
@@ -208,6 +221,7 @@ def check_examples(manifests: list[Path]) -> list[str]:
                     str(crate / "Cargo.toml"),
                     "--all-targets",
                     "--all-features",
+                    "--locked",
                     "--offline",
                 ],
                 [
@@ -217,13 +231,38 @@ def check_examples(manifests: list[Path]) -> list[str]:
                     str(crate / "Cargo.toml"),
                     "--all-targets",
                     "--all-features",
+                    "--locked",
                     "--offline",
                     "--",
                     "-D",
                     "warnings",
                 ],
             ]
+            if source_crate.name == "golden-uniffi":
+                library_name = ("rust_uniffi_golden.dll" if sys.platform == "win32" else
+                                "librust_uniffi_golden.dylib" if sys.platform == "darwin" else
+                                "librust_uniffi_golden.so")
+                library = temporary_root / "target" / "debug" / library_name
+                bindings = crate / "python-bindings"
+                commands.extend([
+                    ["cargo", "build", "--manifest-path", str(crate / "Cargo.toml"),
+                     "--all-targets", "--locked", "--offline"],
+                    ["cargo", "run", "--manifest-path", str(crate / "Cargo.toml"),
+                     "--locked", "--offline", "--bin", "uniffi-bindgen", "--",
+                     "generate", "--library", str(library), "--language", "python",
+                     "--out-dir", str(bindings)],
+                    [sys.executable, "-c",
+                     "import sys; sys.path.insert(0, sys.argv[1]); "
+                     "import rust_uniffi_golden as g; "
+                     "assert g.normalize_name('  Rust  ') == 'Rust'; "
+                     "assert g.Greeter('Hello').greet('UniFFI', g.Language.ENGLISH).message == 'Hello UniFFI!'",
+                     str(bindings)],
+                ])
             for command in commands:
+                if command[0] == sys.executable and source_crate.name == "golden-uniffi":
+                    bindings.mkdir(exist_ok=True)
+                    if library.exists():
+                        shutil.copy2(library, bindings / library.name)
                 error = run_command(command, crate, environment)
                 if error:
                     errors.append(error)
@@ -240,11 +279,17 @@ def main() -> int:
         action="store_true",
         help="copy, format-check, compile, test and lint every golden example",
     )
+    parser.add_argument(
+        "--fetch-dependencies", action="store_true",
+        help="fetch every golden example's locked dependencies before offline checks (requires --check-examples)",
+    )
     arguments = parser.parse_args()
+    if arguments.fetch_dependencies and not arguments.check_examples:
+        parser.error("--fetch-dependencies requires --check-examples")
 
     errors, manifests = check_repository(require_examples=True)
     if not errors and arguments.check_examples:
-        errors.extend(check_examples(manifests))
+        errors.extend(check_examples(manifests, fetch_dependencies=arguments.fetch_dependencies))
 
     if errors:
         print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)

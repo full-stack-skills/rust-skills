@@ -69,6 +69,8 @@ Do not replace the complete workflow of domain-specific skills with this skill.
 6. **Handle Version Differences** — If an API is not supported by MSRV, choose the old compatible API or implement a compatibility shim; otherwise explicitly raise the MSRV.
 7. **Transfer to Specialized Skills** — Load corresponding skills for async, unsafe macros, Web, embedded domains after entering those areas.
 
+Read [Contextual Ownership](references/contextual-ownership.md) for borrow-checker repair choices and application/library boundaries.
+
 ## Design Rules
 
 - Prefer `&T` / `&mut T`; clone only when ownership transfer is required or independent lifetimes are needed.

@@ -558,6 +558,10 @@
       "prompt": "Write a hand-maintained extern C API that returns an allocated buffer to C++ and document allocator ownership and unwind behavior.",
       "expected_skills": ["rust-unsafe-ffi"],
       "assertions": ["does_not_route_to_uniffi_without_adoption", "documents_layout_allocator_and_unwinding", "uses_safe_wrapper_and_real_c_integration_test"]
-    }
+    },
+    {"id": "review-trait-identity-contract", "prompt": "审查这个版本类型：Ord 比较 major/minor/patch，Eq 和 Hash 还比较 build_metadata。给出实际集合调用后果和最小修复，先不要改代码。", "expected_skills": ["rust-code-review"], "assertions": ["checks_eq_hash_ord_together", "reports_trigger_location_impact_and_rule", "keeps_review_read_only"]},
+    {"id": "review-framework-context", "prompt": "审查 Bevy 系统：两个 Query 都可能访问同一个 Health，消费系统依赖 Commands 刚 spawn 的实体。不要仅因参数按值传递或纯数据字段公开而重写。项目禁止 wildcard import。", "expected_skills": ["rust-code-review"], "assertions": ["checks_query_aliasing_and_deferred_ordering", "checks_locked_framework_version", "respects_project_import_policy", "avoids_plain_data_encapsulation_false_positive"]},
+    {"id": "port-python-observable-edge-contract", "prompt": "把 Python 解析器移到 Rust，保留字典插入顺序、Unicode 行分隔符、超大整数和源测试结果；不能把少见输入记为差异后宣称完成。", "expected_skills": ["rust-by-example", "rust-testing"], "assertions": ["reads_behavior_preserving_port_reference", "preserves_order_and_numeric_and_unicode_contracts", "compares_pinned_source_results", "does_not_waive_unapproved_differences"]},
+    {"id": "lint-policy-context-and-probe", "prompt": "给已有 Rust workspace 增量加入 Clippy 策略，生产代码禁止 unwrap，但测试断言允许。保留已有配置，证明生产反例被拦截、测试用例可通过。", "expected_skills": ["rust-style-clippy"], "assertions": ["merges_existing_tables_and_member_inheritance", "uses_contextual_policy_assets", "runs_positive_and_negative_probes", "checks_msrv_and_does_not_blanket_enable_restriction"]}
   ]
 }

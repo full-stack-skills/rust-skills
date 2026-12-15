@@ -2,6 +2,8 @@
 
 Evaluation date: 2026-07-20
 
+Historical candidate assessment against the then-current 19-skill baseline. The current package has 29 skills; the decisions below do not establish implementation or release status. See [the current validation report](TRACE-REPORT.md).
+
 This document evaluates the next five candidate skills after the 19-skill baseline. The decision is based on stable Rust engineering boundaries and current upstream documentation. Crate versions below are evidence snapshots, not defaults that a future skill may apply without inspecting `Cargo.lock`, MSRV, target, and compatibility requirements.
 
 ## Decision Summary

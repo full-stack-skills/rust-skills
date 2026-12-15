@@ -127,6 +127,11 @@ rust-skills/
 ```bash
 python3 scripts/validate_skills.py
 python3 scripts/validate_skills.py --check-examples
+# 新环境或 CI 先预取全部锁定依赖：
+python3 scripts/validate_skills.py --check-examples --fetch-dependencies
+python3 -m unittest discover -s scripts/tests -v
+python3 -m unittest discover -s skills/rust-java-migration/scripts/tests -v
+python3 -m unittest discover -s skills/rust-java-migration-testing/scripts/tests -v
 ```
 
 校验覆盖：
@@ -137,6 +142,12 @@ python3 scripts/validate_skills.py --check-examples
 - Markdown 相对链接和代码围栏有效。
 - `agents/openai.yaml` 存在且默认提示显式引用对应技能。
 - 黄金示例通过 `cargo fmt`、`cargo check`、`cargo test` 和 `cargo clippy -D warnings`。
+
+验证分为结构检查、可执行黄金示例和独立 Agent 场景测试。结构检查允许 `license` 元数据并要求示例锁文件；示例门禁还会构建 UniFFI 动态库、生成 Python 绑定并执行真实 Python 断言。`evaluation/scenarios.json` 当前包含覆盖 29 个技能的 97 个场景定义；场景结构覆盖不代表 Agent 测试通过。实际证据与限制见 [TRACE-REPORT.md](TRACE-REPORT.md)。
+
+## BeautifulRust 整合
+
+沿用 29 个技能入口，补充所有权决策、证据驱动审查、行为保持迁移和有真实正反例测试的可选 lint 策略。详见 [分析、来源与验证报告](docs/research/2026-11-04-beautifulrust-integration.md)。保留既有迁移契约，改编参考资料随附上游 MIT 许可。
 
 ## v3.9 Java→Rust 迁移测试与组件候选目录
 
@@ -221,7 +232,7 @@ python3 scripts/validate_skills.py --check-examples
 
 ## v2.0 迁移
 
-`rust-1.93` 已替换为 `rust-stable`。旧名称是固定版本快照，却使用了“最新”描述，容易把历史 API 信息误用于新项目。请把显式调用更新为 `$rust-stable`。
+`rust-1.97` 已替换为 `rust-stable`。旧名称是固定版本快照，却使用了“最新”描述，容易把历史 API 信息误用于新项目。请把显式调用更新为 `$rust-stable`。
 
 ## 权威来源
 

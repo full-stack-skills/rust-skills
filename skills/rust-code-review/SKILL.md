@@ -100,6 +100,8 @@ Require tests at the boundary where regressions are observable. Cover success, i
 
 Read [Review Tools and Checklist](references/references.md) when choosing additional analysis tools. Read [Review Scenarios](examples/examples.md) for expected finding shape. Read [API Guidelines Checklist](references/api-guidelines-checklist.md) when applying the C-PANIC / C-UNWRAP / C-TRANSMUTE / C-BOOL / C-NEWTYPE / C-COMMON-TRAITS / C-CONVERT / C-SEALED / C-NON-EXHAUSTIVE rules to a public API surface.
 
+Read [Contextual Review](references/contextual-review.md) for trait-contract checks, framework exceptions and evidence-led findings.
+
 ## Finding Format
 
 Return findings before any summary. Each finding must contain:

@@ -4,6 +4,7 @@
 target/
 **/target/
 Cargo.lock
+!skills/*/examples/golden-*/Cargo.lock
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -127,6 +128,7 @@ Servers
 .claude
 .claude/
 AGENTS.md
+!/AGENTS.md
 CLAUDE.md
 .agentscope/
 .mimocode/

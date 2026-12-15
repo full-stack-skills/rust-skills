@@ -1,0 +1,8 @@
+# Merge into Cargo.toml; use workspace.lints in a workspace root.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"

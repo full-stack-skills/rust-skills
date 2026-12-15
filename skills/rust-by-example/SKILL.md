@@ -326,6 +326,8 @@ See `references/inline-asm.md` for `asm!` syntax, clobbers, and when to use it (
 
 See `references/migrating-from-other-languages.md` for a fuller mapping.
 
+For actual ports, read [Behavior-preserving Ports](references/behavior-preserving-port.md) before translating syntax.
+
 ## Resources
 
 - [Type Conversions](references/conversions.md)

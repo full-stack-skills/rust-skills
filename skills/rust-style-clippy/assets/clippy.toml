@@ -1,0 +1,2 @@
+# Test panics express failed assertions; production unwrap remains checked.
+allow-unwrap-in-tests = true

@@ -127,9 +127,20 @@ rust-skills/
 ```bash
 python3 scripts/validate_skills.py
 python3 scripts/validate_skills.py --check-examples
+# Fetch all locked dependencies first on a fresh machine or CI:
+python3 scripts/validate_skills.py --check-examples --fetch-dependencies
+python3 -m unittest discover -s scripts/tests -v
+python3 -m unittest discover -s skills/rust-java-migration/scripts/tests -v
+python3 -m unittest discover -s skills/rust-java-migration-testing/scripts/tests -v
 ```
 
 Validation covers manifest/directory parity, frontmatter, the 500-line limit, relative Markdown links, code fences, Codex UI metadata, and compilable golden examples.
+
+Validation has three separate layers: structural checks (including optional `license` metadata and locked examples), executable golden tests, and Agent forward-tests. The example gate also builds the UniFFI native library, generates Python bindings, and executes Python assertions against it. `evaluation/scenarios.json` contains 97 scenario definitions covering 29 skills; structural coverage does not mean an Agent has passed them. See [TRACE-REPORT.md](TRACE-REPORT.md) for the current evidence and limitations.
+
+## BeautifulRust integration
+
+The 29-skill package incorporates context-sensitive ownership, evidence-led review, behavior-preserving ports and tested opt-in lint policies. See [analysis, provenance and verification](docs/research/2026-11-04-beautifulrust-integration.md). Original migration contracts remain authoritative; third-party MIT notices ship with the adapted references.
 
 ## v3.9 Java-to-Rust Migration Testing and Component Catalog
 
@@ -214,7 +225,7 @@ Validation covers manifest/directory parity, frontmatter, the 500-line limit, re
 
 ## v2.0 Migration
 
-`rust-1.93` has been replaced by `rust-stable`. The old name represented a fixed historical snapshot while claiming to be current. Update explicit invocations to `$rust-stable`.
+`rust-1.97` has been replaced by `rust-stable`. The old name represented a fixed historical snapshot while claiming to be current. Update explicit invocations to `$rust-stable`.
 
 ## Authoritative Sources
 

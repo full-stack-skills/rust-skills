@@ -442,8 +442,6 @@ match err {
 
 Use on error/event/status enums you intend to extend, and on structs with public fields you may add to.
 
----
-
 ## Workflow
 
 1. **Inventory the public surface** — `cargo doc --open` and list every `pub` item. That's the contract.
